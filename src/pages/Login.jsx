@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, Mail, Eye, EyeOff, Shield, BookOpen } from 'lucide-react';
-import './LoginPage.css';
+import './Login.css';
 import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
@@ -52,8 +52,8 @@ const LoginPage = () => {
       setIsLoading(false);
 
       // Redirect to dashboards based on role
-      if (role === "mentor") navigate("/dashboard/mentor");
-      else navigate("/dashboard/student");
+      if (role === "mentor") navigate("/components/mentor");
+      else navigate("/components/student");
     }, 1200);
   };
 
