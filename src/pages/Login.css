@@ -15,7 +15,7 @@
   overflow: hidden;
   width: 100%;
   max-width: 1100px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
 
 /* Left Side */
@@ -181,18 +181,21 @@
   transform: scale(1.02);
 }
 
-.signup-link, .forgot-link {
+.signup-link,
+.forgot-link {
   text-align: center;
   color: #9ca3af;
   font-size: 14px;
 }
 
-.signup-link button, .forgot-link button {
+.signup-link button,
+.forgot-link button {
   background: none;
   border: none;
   color: #facc15;
   cursor: pointer;
 }
+
 /* Role Tabs */
 .role-tabs {
   display: flex;
@@ -274,7 +277,66 @@
     padding: 10px;
   }
 
-  .signup-link, .forgot-link {
+  .signup-link,
+  .forgot-link {
     font-size: 12px;
+  }
+}
+
+/* Add these styles to your existing Login.css */
+
+/* Organization icon styling */
+.input-wrapper .input-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Toggle link styling */
+.auth-toggle {
+  text-align: center;
+  margin-top: 20px;
+  padding: 12px;
+  background:#3b3c48;
+  border-radius: 8px;
+}
+
+.auth-toggle p {
+  color: #d2d4d7;
+  margin: 0;
+  font-size: 14px;
+}
+
+.toggle-link {
+  background: none;
+  border: none;
+  color: #4f46e5;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+}
+
+.toggle-link:hover {
+  color: #4338ca;
+}
+
+/* Registration specific styles */
+.form-group:first-of-type {
+  margin-top: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .auth-toggle {
+    margin-top: 16px;
+    padding: 10px;
+  }
+
+  .auth-toggle p {
+    font-size: 13px;
+  }
+
+  .toggle-link {
+    font-size: 13px;
   }
 }
