@@ -208,7 +208,7 @@ const Announcements = () => {
                 </div>
                 
                 <div className="announcement-actions">
-                  <button className="btn btn-secondary btn-sm">Edit</button>
+                  <button className="btn btn-primary btn-sm">Edit</button>
                   <button className="btn btn-secondary btn-sm">View Responses</button>
                 </div>
               </div>

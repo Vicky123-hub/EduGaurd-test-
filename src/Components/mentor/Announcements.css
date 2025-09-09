@@ -115,11 +115,11 @@
 }
 
 .announcement-card {
-  background: white;
+  background:  #272f48;
   padding: 24px;
   border-radius: 12px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  border-left: 4px solid #e5e7eb;
+  border-left: 4px solid #b1b5bd;
 }
 
 .announcement-card.priority-high {
@@ -193,7 +193,7 @@
 .announcement-target {
   font-size: 12px;
   padding: 2px 8px;
-  background: #f3f4f6;
+  background: #8f88f7c3;
   border-radius: 12px;
   color: #374151;
 }
@@ -203,7 +203,7 @@
 }
 
 .announcement-content p {
-  color: #374151;
+  color: #bdc3cd;
   line-height: 1.6;
   margin: 0;
 }
@@ -223,17 +223,22 @@
 
 .stat {
   font-size: 14px;
-  color: #6b7280;
+  color: #b9bfcb;
 }
 
 .stat strong {
-  color: #374151;
+  color: #d7dbe2;
   font-weight: 600;
 }
 
 .announcement-actions {
   display: flex;
   gap: 8px;
+}
+
+.btn-primary{
+  background: rgba(248, 250, 252, 0.1);
+  color: #f8fafc;
 }
 
 @media (max-width: 768px) {

@@ -1,6 +1,6 @@
 .risk-analysis {
   padding: 2rem;
-  background: #f8fafc;
+  background: #0c111c;
   min-height: 100vh;
 }
 
@@ -9,14 +9,14 @@
 }
 
 .risk-header h1 {
-  color: #1e293b;
+  color: #fff;
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .risk-header p {
-  color: #64748b;
+  color: #c7cacf;
   font-size: 1.1rem;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .risk-card {
-  background: white;
+  background: #1e293b;
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -47,7 +47,7 @@
 
 .risk-card.active {
   border-color: #3b82f6;
-  background: #eff6ff;
+  background: #1e293b;
 }
 
 .risk-indicator {
@@ -57,7 +57,7 @@
 }
 
 .risk-info h3 {
-  color: #1e293b;
+  color: #f9f9f9;
   font-size: 1.1rem;
   font-weight: 600;
   margin: 0 0 0.25rem 0;
@@ -69,7 +69,8 @@
 }
 
 .risk-content {
-  background: white;
+  background:  #0c111c;
+  border: 2px solid #1e293b;
   border-radius: 12px;
   padding: 2rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -83,7 +84,7 @@
 }
 
 .risk-filters h2 {
-  color: #1e293b;
+  color: #d4d8dd;
   font-size: 1.8rem;
   font-weight: 600;
   margin: 0;
@@ -98,15 +99,15 @@
   padding: 0.75rem 1.5rem;
   border: 1px solid #d1d5db;
   border-radius: 8px;
-  background: white;
-  color: #374151;
+  background: rgb(37, 39, 70);
+  color: #c0c6cf;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .btn-export:hover, .btn-refresh:hover {
-  background: #f9fafb;
+  background: #304459;
   border-color: #9ca3af;
 }
 
@@ -117,10 +118,10 @@
 }
 
 .risk-student-card {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #293445;
   border-radius: 12px;
   padding: 1.5rem;
-  background: #fafbfc;
+  background: #1e293b;
   transition: all 0.2s;
 }
 
@@ -136,16 +137,16 @@
 }
 
 .student-info h3 {
-  color: #1e293b;
+  color: #c5ccd8;
   font-size: 1.3rem;
   font-weight: 600;
   margin: 0 0 0.25rem 0;
 }
 
 .grade {
-  color: #64748b;
+  color: #98a5b6;
   font-size: 0.9rem;
-  background: #e2e8f0;
+  background: #0f1319;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
 }
@@ -197,7 +198,7 @@
 }
 
 .risk-factors h4 {
-  color: #374151;
+  color: #8f9aac;
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 0.75rem 0;
@@ -210,8 +211,8 @@
 }
 
 .factor-tag {
-  background: #f1f5f9;
-  color: #475569;
+  background: #293445;
+  color: #c5cbd3;
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -243,14 +244,15 @@
   transition: all 0.2s;
 }
 
-.btn-view {
-  background: #f1f5f9;
-  color: #475569;
+.action-buttons .btn-view {
+  background: #1d232d;
+  color: #ccd4e0;
   border: 1px solid #cbd5e1;
 }
 
 .btn-view:hover {
   background: #e2e8f0;
+  color: #161d28;
 }
 
 .btn-intervene {

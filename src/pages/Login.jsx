@@ -34,7 +34,7 @@ const LoginPage = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (isRegistering) {
       if (!formData.name) {
         newErrors.name = 'Name is required';
@@ -43,19 +43,19 @@ const LoginPage = () => {
         newErrors.organization = 'Organization is required';
       }
     }
-    
+
     if (!formData.email) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Email is invalid';
     }
-    
+
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters';
     }
-    
+
     return newErrors;
   };
 
@@ -82,9 +82,9 @@ const LoginPage = () => {
       setIsLoading(false);
 
       if (role === "mentor") {
-        navigate("/dashboard/mentor", { replace: true });
+        navigate("/mentor/dashboard", { replace: true });
       } else {
-        navigate("/dashboard/student", { replace: true });
+        navigate("/student/dashboard", { replace: true });
       }
     }, 1200);
   };
@@ -148,10 +148,10 @@ const LoginPage = () => {
           <h2 className="login-title">
             {isRegistering ? 'Mentor Registration' : `${role.charAt(0).toUpperCase() + role.slice(1)} Login`}
           </h2>
-          
+
           <p className="login-subtitle">
-            {isRegistering 
-              ? 'Create your mentor account to join EduGuard' 
+            {isRegistering
+              ? 'Create your mentor account to join EduGuard'
               : 'Enter your credentials to access your account'
             }
           </p>
