@@ -15,27 +15,22 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user data
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+    // Check if user data exists in localStorage on app load
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch (error) {
+        console.error('Error parsing saved user data:', error);
+        localStorage.removeItem('user');
+      }
     }
     setLoading(false);
   }, []);
 
-  const login = (email, password, role) => {
-    // Mock login - replace with actual API call
-    const userData = {
-      email,
-      role,
-      name: role === 'student' ? 'Alex Johnson' : 'Dr. Sarah Smith',
-      id: role === 'student' ? '2024001' : 'M001',
-      grade: role === 'student' ? '10A' : null
-    };
-    
+  const login = (userData) => {
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
-    return true;
   };
 
   const logout = () => {

@@ -76,3 +76,54 @@ export const mockMentorData = {
     { student: 'Emma Davis', action: 'Improved Science Score', risk: 'Low', time: '1 day ago' }
   ]
 };
+
+// utils/mockData.js
+// ... existing code ...
+
+export const getMentorAnnouncements = () => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve([
+        {
+          id: 1,
+          title: "Important: Upcoming Parent-Teacher Meeting",
+          content: "We will be having a parent-teacher meeting this Friday from 2-4 PM. Please ensure your parents are informed. This meeting is crucial for discussing your academic progress.",
+          date: "2024-01-15T10:30:00",
+          target: "Class 10A",
+          priority: "high",
+          views: 45,
+          acknowledgements: 38
+        },
+        {
+          id: 2,
+          title: "Science Fair Project Submission",
+          content: "The deadline for science fair project submissions has been extended to next Monday. Please make sure to submit your projects through the online portal.",
+          date: "2024-01-12T14:15:00",
+          target: "All Students",
+          priority: "normal",
+          views: 89,
+          acknowledgements: 72
+        },
+        {
+          id: 3,
+          title: "Urgent: Library Books Due",
+          content: "This is a reminder that all library books are due this week. Please return them to avoid late fees. Students with overdue books will not be allowed to borrow new materials.",
+          date: "2024-01-10T09:00:00",
+          target: "High Risk Students",
+          priority: "urgent",
+          views: 67,
+          acknowledgements: 45
+        }
+      ]);
+    }, 500);
+  });
+};
+
+export const createAnnouncement = (announcementData) => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.log('Announcement created:', announcementData);
+      resolve({ success: true, message: 'Announcement created successfully' });
+    }, 800);
+  });
+};

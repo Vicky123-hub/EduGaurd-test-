@@ -1,31 +1,46 @@
-import { useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import Login from './pages/Login'
 import Layout from './components/common/Layout'
 import ProtectedRoute from './components/common/ProtectedRoute'
-import StudentDashboard from './components/student/Dashboard'
+
+// Mentor Components
 import MentorDashboard from './components/mentor/Dashboard'
-import RiskAnalysis from './components/mentor/RiskAnalysis'
+import RiskAnalysis from './components/mentor/RiskAnalysis';
 import Students from './components/mentor/Students'
 import Reports from './components/mentor/Reports'
 import ClassData from './components/mentor/ClassData'
 import Announcements from './components/mentor/Announcements'
-import StudentRiskProfile from './components/student/RiskProfile'
+
+// Student Components
+import StudentDashboard from './components/student/Dashboard'
+import RiskProfile from './components/student/RiskProfile'
 import PerformanceCharts from './components/student/PerformanceCharts'
 import StudentAnnouncements from './components/student/Announcements'
 import AICounseling from './components/student/AICounseling'
+
 import './App.css'
 
 function AppRoutes() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+
+  // Show loading spinner while checking authentication
+  if (loading) {
+    return (
+      <div className="loading-fullscreen">
+        <div className="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
+    )
+  }
 
   return (
     <Routes>
       <Route path="/login" element={
-        user ? <Navigate to={user.role === 'mentor' ? '/dashboard/mentor' : '/dashboard/student'} /> : <Login />
+        user ? <Navigate to={user.role === 'mentor' ? '/dashboard/mentor' : '/dashboard/student'} replace /> : <Login />
       } />
-      <Route path="/" element={<Navigate to="/login" />} />
+      
+      <Route path="/" element={<Navigate to="/login" replace />} />
       
       {/* Mentor Routes */}
       <Route path="/dashboard/mentor" element={
@@ -35,35 +50,40 @@ function AppRoutes() {
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/risk-analysis" element={
+      
+      <Route path="/mentor/risk-analysis" element={
         <ProtectedRoute allowedRoles={['mentor']}>
           <Layout>
             <RiskAnalysis />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/students" element={
+      
+      <Route path="/mentor/students" element={
         <ProtectedRoute allowedRoles={['mentor']}>
           <Layout>
             <Students />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/reports" element={
+      
+      <Route path="/mentor/reports" element={
         <ProtectedRoute allowedRoles={['mentor']}>
           <Layout>
             <Reports />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/class-data" element={
+      
+      <Route path="/mentor/class-data" element={
         <ProtectedRoute allowedRoles={['mentor']}>
           <Layout>
             <ClassData />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/mentor-announcements" element={
+      
+      <Route path="/mentor/announcements" element={
         <ProtectedRoute allowedRoles={['mentor']}>
           <Layout>
             <Announcements />
@@ -79,34 +99,41 @@ function AppRoutes() {
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/risk-profile" element={
+      
+      <Route path="/student/risk-profile" element={
         <ProtectedRoute allowedRoles={['student']}>
           <Layout>
-            <StudentRiskProfile />
+            <RiskProfile />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/performance" element={
+      
+      <Route path="/student/performance" element={
         <ProtectedRoute allowedRoles={['student']}>
           <Layout>
             <PerformanceCharts />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/student-announcements" element={
+      
+      <Route path="/student/announcements" element={
         <ProtectedRoute allowedRoles={['student']}>
           <Layout>
             <StudentAnnouncements />
           </Layout>
         </ProtectedRoute>
       } />
-      <Route path="/ai-counseling" element={
+      
+      <Route path="/student/ai-counseling" element={
         <ProtectedRoute allowedRoles={['student']}>
           <Layout>
             <AICounseling />
           </Layout>
         </ProtectedRoute>
       } />
+      
+      {/* Catch all route - redirect to login */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }

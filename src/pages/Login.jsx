@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Lock, Mail, Eye, EyeOff, Shield, BookOpen } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import './Login.css';
-import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
   const [role, setRole] = useState("student"); // default login role
@@ -14,6 +15,8 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
+
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -40,27 +43,41 @@ const LoginPage = () => {
     return newErrors;
   };
 
-  const handleSubmit = () => {
+  // In your handleSubmit function in Login.jsx:
+  const handleSubmit = (e) => {
+    e.preventDefault();
     const newErrors = validateForm();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
+
     setIsLoading(true);
+
     setTimeout(() => {
-      alert(`Login successful as ${role}!\nEmail: ${formData.email}`);
+      const userData = {
+        email: formData.email,
+        name: formData.email.split('@')[0],
+        role: role,
+        id: Math.random().toString(36).substr(2, 9)
+      };
+
+      login(userData);
       setIsLoading(false);
 
-      // Redirect to dashboards based on role
-      if (role === "mentor") navigate("/components/mentor");
-      else navigate("/components/student");
+      // CORRECTED: Use route paths, not file paths
+      if (role === "mentor") {
+        navigate("/dashboard/mentor", { replace: true });
+      } else {
+        navigate("/dashboard/student", { replace: true });
+      }
     }, 1200);
   };
 
   return (
     <div className="login-container">
       <div className="login-card">
-        
+
         {/* Left Side */}
         <div className="left-side">
           <div className="logo-box">
@@ -82,26 +99,39 @@ const LoginPage = () => {
 
           {/* Role Selection */}
           <div className="role-tabs">
-            <button className={role === "mentor" ? "active" : ""} onClick={() => setRole("mentor")}>Mentor</button>
-            <button className={role === "student" ? "active" : ""} onClick={() => setRole("student")}>Student</button>
+            <button
+              className={role === "mentor" ? "active" : ""}
+              onClick={() => setRole("mentor")}
+              type="button"
+            >
+              Mentor
+            </button>
+            <button
+              className={role === "student" ? "active" : ""}
+              onClick={() => setRole("student")}
+              type="button"
+            >
+              Student
+            </button>
           </div>
 
           <h2 className="login-title">{role.charAt(0).toUpperCase() + role.slice(1)} Login</h2>
           <p className="login-subtitle">Enter your credentials to access your account</p>
 
-          <div className="form">
+          <form onSubmit={handleSubmit} className="form">
             {/* Email */}
             <div className="form-group">
-              <label>Email</label>
+              <label htmlFor="email">Email</label>
               <div className="input-wrapper">
                 <input
                   type="email"
+                  id="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  onKeyPress={(e) => e.key === "Enter" && handleSubmit()}
                   placeholder="you@example.com"
                   disabled={isLoading}
+                  className={errors.email ? 'error-input' : ''}
                 />
                 <Mail className="input-icon" />
               </div>
@@ -110,18 +140,24 @@ const LoginPage = () => {
 
             {/* Password */}
             <div className="form-group">
-              <label>Password</label>
+              <label htmlFor="password">Password</label>
               <div className="input-wrapper">
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  id="password"
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  onKeyPress={(e) => e.key === "Enter" && handleSubmit()}
                   placeholder="••••••••"
                   disabled={isLoading}
+                  className={errors.password ? 'error-input' : ''}
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="eye-btn">
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="eye-btn"
+                  disabled={isLoading}
+                >
                   {showPassword ? <EyeOff /> : <Eye />}
                 </button>
               </div>
@@ -142,9 +178,25 @@ const LoginPage = () => {
             </div>
 
             {/* Submit */}
-            <button onClick={handleSubmit} disabled={isLoading} className="login-btn">
-              {isLoading ? "Logging in..." : "Login"}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="login-btn"
+            >
+              {isLoading ? (
+                <>
+                  <span className="loading-spinner"></span>
+                  Logging in...
+                </>
+              ) : (
+                "Login"
+              )}
             </button>
+          </form>
+
+          {/* Demo Credentials Hint */}
+          <div className="demo-credentials">
+            <p>Demo: Use any email and password (min 6 chars)</p>
           </div>
         </div>
       </div>
