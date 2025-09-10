@@ -1,20 +1,46 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, Users, BookOpen, Clock, Award } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { mockStudentData } from '../../utils/mockData';
+import { useParams } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { getStudentDashboard } from '../../utils/api';
 import './Dashboard.css';
 
 const Dashboard = () => {
-  const { riskLevel, riskScore, attendance, grades, performanceData, subjects } = mockStudentData;
+  const { studentId } = useParams();
+  const { token } = useAuth();
+  const [student, setStudent] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const getRiskColor = (level) => {
-    switch(level.toLowerCase()) {
-      case 'low': return '#4ade80';
-      case 'medium': return '#fbbf24';
-      case 'high': return '#ef4444';
-      default: return '#888';
+  useEffect(() => {
+    fetchStudent();
+    // eslint-disable-next-line
+  }, [studentId]);
+
+  const fetchStudent = async () => {
+    setIsLoading(true);
+    try {
+      const res = await getStudentDashboard(studentId, token);
+      if (res.student) setStudent(res.student);
+    } catch (error) {
+      setStudent(null);
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  const getRiskColor = (status) => {
+    if (!status) return '#888';
+    if (status.toLowerCase().includes('not')) return '#4ade80';
+    if (status.toLowerCase().includes('risk')) return '#ef4444';
+    return '#fbbf24';
+  };
+
+  if (isLoading) {
+    return <div className="dashboard"><div className="loading">Loading...</div></div>;
+  }
+  if (!student) {
+    return <div className="dashboard"><div className="error">Student data not found.</div></div>;
+  }
 
   return (
     <div className="dashboard">
@@ -25,15 +51,15 @@ const Dashboard = () => {
 
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: getRiskColor(riskLevel) }}>
+          <div className="stat-icon" style={{ background: getRiskColor(student.Status) }}>
             <TrendingUp size={24} />
           </div>
           <div className="stat-content">
-            <h3>Risk Level</h3>
-            <p className="stat-value" style={{ color: getRiskColor(riskLevel) }}>
-              {riskLevel}
+            <h3>Risk Status</h3>
+            <p className="stat-value" style={{ color: getRiskColor(student.Status) }}>
+              {student.Status || 'N/A'}
             </p>
-            <span className="stat-badge">{riskScore}%</span>
+            <span className="stat-badge">{student.Dropout_Probability ? `${(student.Dropout_Probability * 100).toFixed(1)}%` : 'N/A'}</span>
           </div>
         </div>
 
@@ -43,8 +69,8 @@ const Dashboard = () => {
           </div>
           <div className="stat-content">
             <h3>Attendance</h3>
-            <p className="stat-value">{attendance}%</p>
-            <span className="stat-change positive">+2% this month</span>
+            <p className="stat-value">{student.Attendance || 'N/A'}%</p>
+            <span className="stat-change positive"></span>
           </div>
         </div>
 
@@ -53,12 +79,9 @@ const Dashboard = () => {
             <BookOpen size={24} />
           </div>
           <div className="stat-content">
-            <h3>Current Grade</h3>
-            <p className="stat-value">{grades.current}%</p>
-            <span className="stat-change negative">
-              {grades.trend === 'down' ? <TrendingDown size={16} /> : <TrendingUp size={16} />}
-              {Math.abs(grades.current - grades.previous)}%
-            </span>
+            <h3>Score</h3>
+            <p className="stat-value">{student.Score_100 || 'N/A'}%</p>
+            <span className="stat-change positive"></span>
           </div>
         </div>
 
@@ -67,92 +90,14 @@ const Dashboard = () => {
             <Award size={24} />
           </div>
           <div className="stat-content">
-            <h3>Activities</h3>
-            <p className="stat-value">8</p>
-            <span className="stat-badge">3 pending</span>
+            <h3>Recommendation</h3>
+            <p className="stat-value">{student.Recommendation || 'N/A'}</p>
+            <span className="stat-badge"></span>
           </div>
         </div>
       </div>
 
-      <div className="dashboard-content">
-        <div className="chart-container">
-          <div className="chart-header">
-            <h2>Performance Trend</h2>
-            <select className="chart-filter">
-              <option>Last 6 Months</option>
-              <option>Last Year</option>
-              <option>All Time</option>
-            </select>
-          </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={performanceData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2a2a3e" />
-              <XAxis dataKey="month" stroke="#888" />
-              <YAxis stroke="#888" />
-              <Tooltip 
-                contentStyle={{ background: '#1a1a2e', border: '1px solid #2a2a3e' }}
-                labelStyle={{ color: '#fff' }}
-              />
-              <Line 
-                type="monotone" 
-                dataKey="score" 
-                stroke="#667eea" 
-                strokeWidth={2}
-                dot={{ fill: '#667eea', r: 4 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="subjects-container">
-          <h2>Subject Performance</h2>
-          <div className="subjects-list">
-            {subjects.map((subject, index) => (
-              <div key={index} className="subject-item">
-                <div className="subject-info">
-                  <h4>{subject.name}</h4>
-                  <span className={`risk-badge ${subject.risk.toLowerCase()}`}>
-                    {subject.risk} Risk
-                  </span>
-                </div>
-                <div className="subject-score">
-                  <span className="score-value">{subject.score}%</span>
-                  <div className="score-bar">
-                    <div 
-                      className="score-fill"
-                      style={{ 
-                        width: `${subject.score}%`,
-                        background: getRiskColor(subject.risk)
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="recent-activities">
-        <h2>Recent Activities</h2>
-        <div className="activities-list">
-          <div className="activity-item">
-            <Clock size={16} />
-            <span>Math homework submitted</span>
-            <time>2 hours ago</time>
-          </div>
-          <div className="activity-item">
-            <Clock size={16} />
-            <span>Science quiz completed</span>
-            <time>5 hours ago</time>
-          </div>
-          <div className="activity-item">
-            <Clock size={16} />
-            <span>English assignment reviewed</span>
-            <time>1 day ago</time>
-          </div>
-        </div>
-      </div>
+      {/* You can add more charts or details here as needed */}
     </div>
   );
 };

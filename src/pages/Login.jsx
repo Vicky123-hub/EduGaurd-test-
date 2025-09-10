@@ -4,108 +4,50 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import './Login.css';
 
-const LoginPage = () => {
-  const [role, setRole] = useState("student"); // default login role
-  const [isRegistering, setIsRegistering] = useState(false); // New state for registration
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    rememberMe: false,
-    // Registration fields
-    name: '',
-    organization: ''
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
+export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [studentId, setStudentId] = useState('');
+  const [role, setRole] = useState('teacher');
+  const [isSignup, setIsSignup] = useState(false);
+  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState({});
-
-  const { login } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const { login, signup } = useAuth();
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
-  };
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (isRegistering) {
-      if (!formData.name) {
-        newErrors.name = 'Name is required';
-      }
-      if (!formData.organization) {
-        newErrors.organization = 'Organization is required';
-      }
-    }
-
-    if (!formData.email) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
-    }
-
-    return newErrors;
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newErrors = validateForm();
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+    setError('');
     setIsLoading(true);
-
-    setTimeout(() => {
-      const userData = {
-        email: formData.email,
-        name: isRegistering ? formData.name : formData.email.split('@')[0],
-        role: role,
-        id: Math.random().toString(36).substr(2, 9),
-        ...(isRegistering && { organization: formData.organization })
-      };
-
-      login(userData);
-      setIsLoading(false);
-
-      if (role === "mentor") {
-        navigate("/mentor/dashboard", { replace: true });
+    let result;
+    if (isSignup) {
+      result = await signup(email, password, role, role === 'student' ? studentId : undefined);
+    } else {
+      result = await login(email, password);
+    }
+    setIsLoading(false);
+    if (result.success) {
+      // Use 'mentor' for role, to match ProtectedRoute and App.jsx
+      const userRole = (result.user && result.user.role) || role;
+      if (userRole === 'mentor') {
+        navigate('/dashboard/mentor');
+      } else if (userRole === 'student') {
+        const sid = result.user ? result.user.student_id : studentId;
+        navigate(`/student/dashboard/${sid}`);
       } else {
-        navigate("/student/dashboard", { replace: true });
+        navigate('/login');
       }
-    }, 1200);
+    } else {
+      setError(result.message);
+    }
   };
 
-  const toggleRegister = () => {
-    setIsRegistering(!isRegistering);
-    setErrors({});
-    // Reset form data but keep email if switching back
-    setFormData(prev => ({
-      email: prev.email,
-      password: '',
-      rememberMe: prev.rememberMe,
-      name: '',
-      organization: ''
-    }));
-  };
+
 
   return (
     <div className="login-container">
       <div className="login-card">
-
         {/* Left Side */}
         <div className="left-side">
           <div className="logo-box">
@@ -125,79 +67,35 @@ const LoginPage = () => {
             <p className="project-tagline">Securing Educational Excellence</p>
           </div>
 
-          {/* Role Selection - Only show for login, not registration */}
-          {!isRegistering && (
-            <div className="role-tabs">
-              <button
-                className={role === "mentor" ? "active" : ""}
-                onClick={() => setRole("mentor")}
-                type="button"
-              >
-                Mentor
-              </button>
-              <button
-                className={role === "student" ? "active" : ""}
-                onClick={() => setRole("student")}
-                type="button"
-              >
-                Student
-              </button>
-            </div>
-          )}
+          <div className="role-tabs">
+            <button
+              className={role === "teacher" ? "active" : ""}
+              onClick={() => setRole("teacher")}
+              type="button"
+            >
+              Teacher
+            </button>
+            <button
+              className={role === "student" ? "active" : ""}
+              onClick={() => setRole("student")}
+              type="button"
+            >
+              Student
+            </button>
+          </div>
 
           <h2 className="login-title">
-            {isRegistering ? 'Mentor Registration' : `${role.charAt(0).toUpperCase() + role.slice(1)} Login`}
+            {isSignup ? 'Sign Up' : `${role.charAt(0).toUpperCase() + role.slice(1)} Login`}
           </h2>
 
           <p className="login-subtitle">
-            {isRegistering
-              ? 'Create your mentor account to join EduGuard'
+            {isSignup
+              ? 'Create your account to join EduGuard'
               : 'Enter your credentials to access your account'
             }
           </p>
 
           <form onSubmit={handleSubmit} className="form">
-            {/* Registration Fields - Only show for mentor registration */}
-            {isRegistering && (
-              <>
-                <div className="form-group">
-                  <label htmlFor="name">Full Name</label>
-                  <div className="input-wrapper">
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Enter your full name"
-                      disabled={isLoading}
-                      className={errors.name ? 'error-input' : ''}
-                    />
-                    <User className="input-icon" />
-                  </div>
-                  {errors.name && <p className="error">{errors.name}</p>}
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="organization">Organization</label>
-                  <div className="input-wrapper">
-                    <input
-                      type="text"
-                      id="organization"
-                      name="organization"
-                      value={formData.organization}
-                      onChange={handleChange}
-                      placeholder="Enter your organization/school"
-                      disabled={isLoading}
-                      className={errors.organization ? 'error-input' : ''}
-                    />
-                    <Building className="input-icon" />
-                  </div>
-                  {errors.organization && <p className="error">{errors.organization}</p>}
-                </div>
-              </>
-            )}
-
             {/* Email */}
             <div className="form-group">
               <label htmlFor="email">Email</label>
@@ -206,15 +104,13 @@ const LoginPage = () => {
                   type="email"
                   id="email"
                   name="email"
-                  value={formData.email}
-                  onChange={handleChange}
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   disabled={isLoading}
-                  className={errors.email ? 'error-input' : ''}
                 />
                 <Mail className="input-icon" />
               </div>
-              {errors.email && <p className="error">{errors.email}</p>}
             </div>
 
             {/* Password */}
@@ -225,11 +121,10 @@ const LoginPage = () => {
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   name="password"
-                  value={formData.password}
-                  onChange={handleChange}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
                   disabled={isLoading}
-                  className={errors.password ? 'error-input' : ''}
                 />
                 <button
                   type="button"
@@ -240,67 +135,53 @@ const LoginPage = () => {
                   {showPassword ? <EyeOff /> : <Eye />}
                 </button>
               </div>
-              {errors.password && <p className="error">{errors.password}</p>}
             </div>
 
-            {/* Remember Me - Only show for login */}
-            {!isRegistering && (
-              <div className="checkbox">
-                <input
-                  type="checkbox"
-                  id="rememberMe"
-                  name="rememberMe"
-                  checked={formData.rememberMe}
-                  onChange={handleChange}
-                  disabled={isLoading}
-                />
-                <label htmlFor="rememberMe">Remember me</label>
+            {/* Student ID for student signup */}
+            {role === 'student' && isSignup && (
+              <div className="form-group">
+                <label htmlFor="studentId">Student ID</label>
+                <div className="input-wrapper">
+                  <input
+                    type="text"
+                    id="studentId"
+                    name="studentId"
+                    value={studentId}
+                    onChange={e => setStudentId(e.target.value)}
+                    required={isSignup}
+                  />
+                </div>
               </div>
             )}
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="login-btn"
-            >
-              {isLoading ? (
-                <>
-                  <span className="loading-spinner"></span>
-                  {isRegistering ? 'Registering...' : 'Logging in...'}
-                </>
-              ) : (
-                isRegistering ? 'Register' : 'Login'
-              )}
+            {error && <div className="error">{error}</div>}
+
+            <button type="submit" disabled={isLoading} className="login-btn">
+              {isLoading ? (isSignup ? 'Registering...' : 'Logging in...') : (isSignup ? 'Sign Up' : 'Login')}
             </button>
           </form>
 
           {/* Toggle between login and register */}
           <div className="auth-toggle">
-            {isRegistering ? (
+            {isSignup ? (
               <p>
                 Already have an account?{' '}
-                <button type="button" onClick={toggleRegister} className="toggle-link">
+                <button type="button" onClick={() => setIsSignup(false)} className="toggle-link">
                   Login here
                 </button>
               </p>
-            ) : role === "mentor" ? (
+            ) : (
               <p>
-                New mentor?{' '}
-                <button type="button" onClick={toggleRegister} className="toggle-link">
+                New user?{' '}
+                <button type="button" onClick={() => setIsSignup(true)} className="toggle-link">
                   Register here
                 </button>
               </p>
-            ) : (
-              <div className="demo-credentials">
-                <p>Demo: Use any email and password (min 6 chars)</p>
-              </div>
             )}
           </div>
         </div>
       </div>
+
     </div>
   );
-};
-
-export default LoginPage;
+}
