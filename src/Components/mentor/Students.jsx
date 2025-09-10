@@ -1,89 +1,104 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { getMentorDashboard, getStudentCredentials } from '../../utils/api';
 import './Students.css';
 
 const Students = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterGrade, setFilterGrade] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [students, setStudents] = useState([]);
+  const [credentials, setCredentials] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { token } = useAuth();
 
-  const students = [
-    {
-      id: 1,
-      name: 'Alex Johnson',
-      grade: '10A',
-      rollNumber: '2024001',
-      email: 'alex.johnson@school.edu',
-      phone: '+1234567890',
-      status: 'active',
-      attendance: 92,
-      avgGrade: 85,
-      lastActive: '2 hours ago',
-      riskLevel: 'low'
-    },
-    {
-      id: 2,
-      name: 'Sarah Martinez',
-      grade: '9B',
-      rollNumber: '2024002',
-      email: 'sarah.martinez@school.edu',
-      phone: '+1234567891',
-      status: 'active',
-      attendance: 78,
-      avgGrade: 72,
-      lastActive: '1 day ago',
-      riskLevel: 'medium'
-    },
-    {
-      id: 3,
-      name: 'Mike Wilson',
-      grade: '11A',
-      rollNumber: '2024003',
-      email: 'mike.wilson@school.edu',
-      phone: '+1234567892',
-      status: 'inactive',
-      attendance: 65,
-      avgGrade: 68,
-      lastActive: '1 week ago',
-      riskLevel: 'high'
-    },
-    {
-      id: 4,
-      name: 'Emma Davis',
-      grade: '10B',
-      rollNumber: '2024004',
-      email: 'emma.davis@school.edu',
-      phone: '+1234567893',
-      status: 'active',
-      attendance: 95,
-      avgGrade: 91,
-      lastActive: '30 minutes ago',
-      riskLevel: 'low'
-    },
-    {
-      id: 5,
-      name: 'James Brown',
-      grade: '9A',
-      rollNumber: '2024005',
-      email: 'james.brown@school.edu',
-      phone: '+1234567894',
-      status: 'active',
-      attendance: 88,
-      avgGrade: 79,
-      lastActive: '5 hours ago',
-      riskLevel: 'low'
+  useEffect(() => {
+    if (token) {
+      fetchStudents();
+      fetchCredentials();
     }
-  ];
+  }, [token]);
 
-  const grades = ['all', '9A', '9B', '10A', '10B', '11A'];
+  const fetchStudents = async () => {
+    setIsLoading(true);
+    try {
+      const res = await getMentorDashboard(token);
+      if (res.students) {
+        setStudents(res.students);
+      }
+    } catch (error) {
+      console.error('Error fetching students:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const fetchCredentials = async () => {
+    try {
+      const res = await getStudentCredentials(token);
+      if (res.credentials) {
+        setCredentials(res.credentials);
+      }
+    } catch (error) {
+      console.error('Error fetching credentials:', error);
+    }
+  };
+
+  const getStudentCredentials = (studentId) => {
+    return credentials.find(cred => cred.student_id === studentId);
+  };
+
+  const mapRiskLevel = (status) => {
+    if (!status) return 'unknown';
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('high risk')) return 'high';
+    if (statusLower.includes('at risk')) return 'medium';
+    if (statusLower.includes('safe')) return 'low';
+    return 'unknown';
+  };
+
+  const getStudentStatus = (student) => {
+    // Consider student active if they have recent data
+    return 'active'; // For now, all students are considered active
+  };
+
+  // Get unique departments from students data
+  const departments = ['all', ...new Set(students.map(s => s.department).filter(Boolean))];
   const statuses = ['all', 'active', 'inactive'];
 
   const filteredStudents = students.filter(student => {
-    const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         student.rollNumber.includes(searchTerm);
-    const matchesGrade = filterGrade === 'all' || student.grade === filterGrade;
-    const matchesStatus = filterStatus === 'all' || student.status === filterStatus;
+    const studentId = student.student_id || student.ID;
+    const studentName = student.name || `Student ${studentId}`;
     
-    return matchesSearch && matchesGrade && matchesStatus;
+    const matchesSearch = studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         studentId.toString().includes(searchTerm);
+    const matchesDept = filterGrade === 'all' || student.department === filterGrade;
+    const studentStatus = getStudentStatus(student);
+    const matchesStatus = filterStatus === 'all' || studentStatus === filterStatus;
+    
+    return matchesSearch && matchesDept && matchesStatus;
+  });
+
+  // Process students data for display
+  const processedStudents = filteredStudents.map(student => {
+    const studentId = student.student_id || student.ID;
+    const creds = getStudentCredentials(studentId);
+    const riskLevel = mapRiskLevel(student.Status);
+    
+    return {
+      ...student,
+      id: studentId,
+      name: student.name || `Student ${studentId}`,
+      grade: student.department || 'N/A',
+      rollNumber: studentId,
+      email: creds?.email || 'N/A',
+      phone: 'N/A', // Not available in current data
+      status: getStudentStatus(student),
+      attendance: student.Attendance || 0,
+      avgGrade: student.Score_100 || 0,
+      lastActive: 'Recently',
+      riskLevel: riskLevel
+    };
   });
 
   const getStatusColor = (status) => {
@@ -121,9 +136,9 @@ const Students = () => {
             onChange={(e) => setFilterGrade(e.target.value)}
             className="filter-select"
           >
-            <option value="all">All Grades</option>
-            {grades.slice(1).map(grade => (
-              <option key={grade} value={grade}>Grade {grade}</option>
+            <option value="all">All Departments</option>
+            {departments.slice(1).map(dept => (
+              <option key={dept} value={dept}>{dept.toUpperCase()}</option>
             ))}
           </select>
 
@@ -150,15 +165,15 @@ const Students = () => {
           <span className="stat-label">Total Students</span>
         </div>
         <div className="stat-card">
-          <span className="stat-number">{students.filter(s => s.status === 'active').length}</span>
+          <span className="stat-number">{processedStudents.filter(s => s.status === 'active').length}</span>
           <span className="stat-label">Active Students</span>
         </div>
         <div className="stat-card">
-          <span className="stat-number">{Math.round(students.reduce((acc, s) => acc + s.attendance, 0) / students.length)}%</span>
+          <span className="stat-number">{students.length > 0 ? Math.round(students.reduce((acc, s) => acc + (s.Attendance || 0), 0) / students.length) : 0}%</span>
           <span className="stat-label">Avg Attendance</span>
         </div>
         <div className="stat-card">
-          <span className="stat-number">{Math.round(students.reduce((acc, s) => acc + s.avgGrade, 0) / students.length)}%</span>
+          <span className="stat-number">{students.length > 0 ? Math.round(students.reduce((acc, s) => acc + (s.Score_100 || 0), 0) / students.length) : 0}%</span>
           <span className="stat-label">Avg Grade</span>
         </div>
       </div>
@@ -174,7 +189,7 @@ const Students = () => {
         </div>
 
         <div className="table-body">
-          {filteredStudents.map((student) => (
+          {processedStudents.map((student) => (
             <div key={student.id} className="table-row">
               <div className="student-cell">
                 <div className="student-avatar">

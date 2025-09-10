@@ -4,6 +4,7 @@ from passlib.context import CryptContext
 from jose import jwt
 from datetime import datetime, timedelta
 from app.config import SECRET_KEY, ALGORITHM
+from app.utils.security import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

@@ -1,47 +1,71 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { getMentorDashboard } from '../../utils/api';
 import './RiskAnalysis.css';
 
 const RiskAnalysis = () => {
   const [selectedRiskLevel, setSelectedRiskLevel] = useState('all');
-  
-  const riskStudents = [
-    { 
-      id: 1, 
-      name: 'Alex Johnson', 
-      grade: '10A',
-      riskLevel: 'high', 
-      riskScore: 85,
-      factors: ['Attendance', 'Academic Performance', 'Behavioral Issues'],
-      lastUpdate: '2 hours ago'
-    },
-    { 
-      id: 2, 
-      name: 'Sarah Martinez', 
-      grade: '9B',
-      riskLevel: 'medium', 
-      riskScore: 65,
-      factors: ['Academic Performance', 'Social Integration'],
-      lastUpdate: '4 hours ago'
-    },
-    { 
-      id: 3, 
-      name: 'Mike Wilson', 
-      grade: '11A',
-      riskLevel: 'high', 
-      riskScore: 78,
-      factors: ['Attendance', 'Family Issues'],
-      lastUpdate: '1 day ago'
-    },
-    { 
-      id: 4, 
-      name: 'Emma Davis', 
-      grade: '10B',
-      riskLevel: 'low', 
-      riskScore: 25,
-      factors: ['Minor Academic Concerns'],
-      lastUpdate: '3 days ago'
+  const [students, setStudents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    if (token) {
+      fetchStudents();
     }
-  ];
+  }, [token]);
+
+  const fetchStudents = async () => {
+    setIsLoading(true);
+    try {
+      const res = await getMentorDashboard(token);
+      if (res.students) {
+        setStudents(res.students);
+      }
+    } catch (error) {
+      console.error('Error fetching students:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const mapRiskLevel = (status) => {
+    if (!status) return 'unknown';
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('high risk')) return 'high';
+    if (statusLower.includes('at risk')) return 'medium';
+    if (statusLower.includes('safe')) return 'low';
+    return 'unknown';
+  };
+
+  const generateRiskFactors = (student) => {
+    const factors = [];
+    if (student.Attendance < 75) factors.push('Poor Attendance');
+    if (student.Score_100 < 60) factors.push('Academic Performance');
+    if (student.Fee_Status === 'Unpaid') factors.push('Fee Payment Issues');
+    if (student.Extra_Activity === 'No') factors.push('No Extracurricular Activities');
+    if (student.behavior && student.behavior.includes('aggressive')) factors.push('Behavioral Issues');
+    if (student.behavior && student.behavior.includes('withdrawn')) factors.push('Social Integration');
+    
+    return factors.length > 0 ? factors : ['General Academic Monitoring'];
+  };
+
+  const riskStudents = students.map(student => {
+    const studentId = student.student_id || student.ID;
+    const riskLevel = mapRiskLevel(student.Status);
+    const riskScore = student.Dropout_Probability ? Math.round(student.Dropout_Probability * 100) : 0;
+    
+    return {
+      id: studentId,
+      name: student.name || `Student ${studentId}`,
+      grade: student.department || 'N/A',
+      riskLevel: riskLevel,
+      riskScore: riskScore,
+      factors: generateRiskFactors(student),
+      lastUpdate: 'Recently',
+      student: student
+    };
+  });
 
   const riskCategories = {
     high: { color: '#ef4444', label: 'High Risk', count: riskStudents.filter(s => s.riskLevel === 'high').length },

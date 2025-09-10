@@ -1,65 +1,114 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { getMentorDashboard } from '../../utils/api';
 import './ClassData.css';
 
 const ClassData = () => {
-  const [selectedClass, setSelectedClass] = useState('10A');
+  const [selectedClass, setSelectedClass] = useState('all');
   const [selectedView, setSelectedView] = useState('overview');
+  const [students, setStudents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const { token } = useAuth();
 
-  const classes = [
-    {
-      id: '10A',
-      name: 'Grade 10A',
-      students: 32,
-      subjects: ['Mathematics', 'Physics', 'Chemistry', 'English', 'History'],
-      performance: 85,
-      attendance: 92
-    },
-    {
-      id: '10B',
-      name: 'Grade 10B',
-      students: 28,
-      subjects: ['Mathematics', 'Physics', 'Chemistry', 'English', 'Geography'],
-      performance: 78,
-      attendance: 89
-    },
-    {
-      id: '9A',
-      name: 'Grade 9A',
-      students: 30,
-      subjects: ['Mathematics', 'Science', 'English', 'Social Studies', 'Arts'],
-      performance: 82,
-      attendance: 94
-    },
-    {
-      id: '11A',
-      name: 'Grade 11A',
-      students: 25,
-      subjects: ['Advanced Math', 'Physics', 'Chemistry', 'Biology', 'English'],
-      performance: 88,
-      attendance: 87
+  useEffect(() => {
+    if (token) {
+      fetchStudents();
     }
-  ];
+  }, [token]);
 
-  const subjectPerformance = {
-    '10A': [
-      { subject: 'Mathematics', average: 87, trend: 'up', assignments: 12, tests: 3 },
-      { subject: 'Physics', average: 82, trend: 'stable', assignments: 10, tests: 2 },
-      { subject: 'Chemistry', average: 89, trend: 'up', assignments: 8, tests: 2 },
-      { subject: 'English', average: 85, trend: 'down', assignments: 15, tests: 4 },
-      { subject: 'History', average: 83, trend: 'up', assignments: 6, tests: 2 }
-    ]
+  const fetchStudents = async () => {
+    setIsLoading(true);
+    try {
+      const res = await getMentorDashboard(token);
+      if (res.students) {
+        setStudents(res.students);
+        // Set first department as default if available
+        const departments = [...new Set(res.students.map(s => s.department).filter(Boolean))];
+        if (departments.length > 0 && selectedClass === 'all') {
+          setSelectedClass(departments[0]);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching students:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const attendanceData = {
-    '10A': [
-      { week: 'Week 1', present: 30, absent: 2, percentage: 94 },
-      { week: 'Week 2', present: 28, absent: 4, percentage: 88 },
-      { week: 'Week 3', present: 31, absent: 1, percentage: 97 },
-      { week: 'Week 4', present: 29, absent: 3, percentage: 91 }
-    ]
+  // Group students by department
+  const departmentGroups = students.reduce((acc, student) => {
+    const dept = student.department || 'Unknown';
+    if (!acc[dept]) {
+      acc[dept] = [];
+    }
+    acc[dept].push(student);
+    return acc;
+  }, {});
+
+  // Create classes array from departments
+  const classes = Object.entries(departmentGroups).map(([dept, deptStudents]) => {
+    const avgPerformance = deptStudents.reduce((sum, s) => sum + (s.Score_100 || 0), 0) / deptStudents.length;
+    const avgAttendance = deptStudents.reduce((sum, s) => sum + (s.Attendance || 0), 0) / deptStudents.length;
+    
+    return {
+      id: dept,
+      name: `${dept.toUpperCase()} Department`,
+      students: deptStudents.length,
+      subjects: getSubjectsForDepartment(dept),
+      performance: Math.round(avgPerformance),
+      attendance: Math.round(avgAttendance),
+      studentsData: deptStudents
+    };
+  });
+
+  const getSubjectsForDepartment = (dept) => {
+    const subjectMap = {
+      'cse': ['Data Structures', 'Algorithms', 'Database Systems', 'Software Engineering', 'Computer Networks'],
+      'ece': ['Digital Electronics', 'Signal Processing', 'Communication Systems', 'Microprocessors', 'Control Systems'],
+      'mech': ['Thermodynamics', 'Fluid Mechanics', 'Machine Design', 'Manufacturing Processes', 'Heat Transfer'],
+      'civil': ['Structural Engineering', 'Geotechnical Engineering', 'Transportation Engineering', 'Environmental Engineering', 'Construction Management']
+    };
+    return subjectMap[dept?.toLowerCase()] || ['General Studies', 'Mathematics', 'Physics', 'Chemistry', 'English'];
+  };
+
+  // Generate subject performance data for current class
+  const generateSubjectPerformance = (classData) => {
+    if (!classData || !classData.subjects) return [];
+    
+    return classData.subjects.map(subject => ({
+      subject: subject,
+      average: Math.round(classData.performance + (Math.random() * 20 - 10)), // Vary around class average
+      trend: ['up', 'down', 'stable'][Math.floor(Math.random() * 3)],
+      assignments: Math.floor(Math.random() * 15) + 5,
+      tests: Math.floor(Math.random() * 5) + 1
+    }));
+  };
+
+  // Generate attendance data for current class
+  const generateAttendanceData = (classData) => {
+    if (!classData) return [];
+    
+    const weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+    return weeks.map(week => {
+      const baseAttendance = classData.attendance;
+      const variation = Math.random() * 10 - 5; // ±5% variation
+      const percentage = Math.max(0, Math.min(100, Math.round(baseAttendance + variation)));
+      const present = Math.round((percentage / 100) * classData.students);
+      const absent = classData.students - present;
+      
+      return {
+        week,
+        present,
+        absent,
+        percentage
+      };
+    });
   };
 
   const currentClass = classes.find(c => c.id === selectedClass);
+  
+  const subjectPerformance = currentClass ? generateSubjectPerformance(currentClass) : [];
+  const attendanceData = currentClass ? generateAttendanceData(currentClass) : [];
 
   const getTrendIcon = (trend) => {
     switch(trend) {
@@ -213,7 +262,7 @@ const ClassData = () => {
                 <span>Tests</span>
                 <span>Action</span>
               </div>
-              {(subjectPerformance[selectedClass] || []).map((subject, index) => (
+              {subjectPerformance.map((subject, index) => (
                 <div key={index} className="table-row">
                   <span className="subject-name">{subject.subject}</span>
                   <span className="average-score">{subject.average}%</span>
@@ -236,7 +285,7 @@ const ClassData = () => {
           <div className="attendance-tracking">
             <h3>Weekly Attendance Overview</h3>
             <div className="attendance-chart">
-              {(attendanceData[selectedClass] || []).map((week, index) => (
+              {attendanceData.map((week, index) => (
                 <div key={index} className="attendance-week">
                   <div className="week-header">
                     <span className="week-name">{week.week}</span>

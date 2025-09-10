@@ -29,7 +29,7 @@ const Sidebar = () => {
   };
 
   const studentLinks = [
-    { path: '/student/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/dashboard/student', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/student/risk-profile', icon: AlertTriangle, label: 'Risk Profile' },
     { path: '/student/performance', icon: BarChart3, label: 'Performance Charts' },
     { path: '/student/announcements', icon: Bell, label: 'Announcements', badge: true },
@@ -37,7 +37,7 @@ const Sidebar = () => {
   ];
 
   const mentorLinks = [
-    { path: '/mentor/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/dashboard/mentor', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/mentor/risk-analysis', icon: AlertTriangle, label: 'Risk Analysis' },
     { path: '/mentor/students', icon: Users, label: 'Students' },
     { path: '/mentor/reports', icon: FileText, label: 'Reports' },
@@ -73,11 +73,11 @@ const Sidebar = () => {
               <User size={24} />
             </div>
             <div className="user-info">
-              <h3>{user.name}</h3>
+              <h3>{user.email?.split('@')[0] || 'User'}</h3>
               <p>
                 {user.role === 'student' 
-                  ? `Grade ${user.grade} • ID: ${user.id}`
-                  : `Mentor • ID: ${user.id}`
+                  ? `Student • ID: ${user.student_id || 'N/A'}`
+                  : `Mentor • ${user.email}`
                 }
               </p>
             </div>

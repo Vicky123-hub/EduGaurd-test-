@@ -8,7 +8,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [studentId, setStudentId] = useState('');
-  const [role, setRole] = useState('teacher');
+  const [role, setRole] = useState('mentor');
   const [isSignup, setIsSignup] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -33,8 +33,7 @@ export default function Login() {
       if (userRole === 'mentor') {
         navigate('/dashboard/mentor');
       } else if (userRole === 'student') {
-        const sid = result.user ? result.user.student_id : studentId;
-        navigate(`/student/dashboard/${sid}`);
+        navigate('/dashboard/student');
       } else {
         navigate('/login');
       }
@@ -69,11 +68,11 @@ export default function Login() {
 
           <div className="role-tabs">
             <button
-              className={role === "teacher" ? "active" : ""}
-              onClick={() => setRole("teacher")}
+              className={role === "mentor" ? "active" : ""}
+              onClick={() => setRole("mentor")}
               type="button"
             >
-              Teacher
+              Mentor
             </button>
             <button
               className={role === "student" ? "active" : ""}

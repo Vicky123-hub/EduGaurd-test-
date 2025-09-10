@@ -9,7 +9,7 @@ const Header = () => {
   return (
     <header className="header">
       <div className="header-left">
-        <h1>Welcome back, {user?.name?.split(' ')[0]}!</h1>
+        <h1>Welcome back, {user?.email?.split('@')[0] || 'User'}!</h1>
         <p>{new Date().toLocaleDateString('en-US', { 
           weekday: 'long', 
           year: 'numeric', 

@@ -5,3 +5,6 @@ scikit-learn
 joblib
 python-multipart
 pydantic
+passlib[bcrypt]
+python-jose[cryptography]
+python-dotenv

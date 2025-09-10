@@ -21,7 +21,7 @@ export async function signup(email, password, role, student_id) {
 export async function uploadCSV(file, token) {
   const formData = new FormData();
   formData.append("file", file);
-  const res = await fetch(`${API_URL}/teacher/upload`, {
+  const res = await fetch(`${API_URL}/mentor/upload`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: formData,
@@ -29,8 +29,8 @@ export async function uploadCSV(file, token) {
   return res.json();
 }
 
-export async function getTeacherDashboard(token) {
-  const res = await fetch(`${API_URL}/teacher/dashboard`, {
+export async function getMentorDashboard(token) {
+  const res = await fetch(`${API_URL}/mentor/dashboard`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   return res.json();
@@ -38,6 +38,13 @@ export async function getTeacherDashboard(token) {
 
 export async function getStudentDashboard(student_id, token) {
   const res = await fetch(`${API_URL}/student/dashboard/${student_id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.json();
+}
+
+export async function getStudentCredentials(token) {
+  const res = await fetch(`${API_URL}/mentor/credentials`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   return res.json();
