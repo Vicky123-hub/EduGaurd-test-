@@ -1,4 +1,3 @@
-
 import { Upload, Download, Plus, RefreshCw } from 'lucide-react';
 import './Dashboard.css';
 import { useAuth } from '../../contexts/AuthContext';
@@ -16,11 +15,6 @@ const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { token } = useAuth();
 
-  useEffect(() => {
-    fetchDashboard();
-    // eslint-disable-next-line
-  }, []);
-
   const fetchDashboard = async () => {
     setIsLoading(true);
     try {
@@ -36,23 +30,6 @@ const Dashboard = () => {
       setIsLoading(false);
     }
   };
-
-  const calculateStats = (studentData) => {
-    const totalStudents = studentData.length;
-    const atRiskStudents = studentData.filter(student => 
-      student.Status && student.Status.toLowerCase().includes('risk')
-    ).length;
-    const averagePerformance = studentData.reduce((sum, student) => 
-      sum + (parseFloat(student.Score_100) || 0), 0
-    ) / totalStudents || 0;
-    setStats([
-      { title: 'Total Students', value: totalStudents, change: '+0%', color: '#4CAF50' },
-      { title: 'At Risk Students', value: atRiskStudents, change: '+0%', color: '#FF5722' },
-      { title: 'Average Performance', value: `${averagePerformance.toFixed(1)}%`, change: '+0%', color: '#2196F3' },
-      { title: 'Active Classes', value: '-', change: '0%', color: '#FF9800' }
-    ]);
-  };
-
   const generateRecentActivities = (studentData) => {
     const activities = studentData.slice(0, 4).map(student => ({
       student: student.student_id || student.name || 'Student',
@@ -104,6 +81,31 @@ const Dashboard = () => {
     );
   }
 
+  if (students.length === 0) {
+    return (
+      <div className="mentor-dashboard">
+        <div className="dashboard-header">
+          <div>
+            <h1>Mentor Dashboard</h1>
+            <p>No student data found. Please import a CSV file to get started.</p>
+          </div>
+          <div className="dashboard-actions">
+            <label className="action-btn primary">
+              <Upload size={16} />
+              Import CSV
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleFileUpload}
+                style={{ display: 'none' }}
+              />
+            </label>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mentor-dashboard">
       <div className="dashboard-header">
@@ -126,14 +128,7 @@ const Dashboard = () => {
             <Download size={16} />
             Export CSV
           </button>
-          <button className="action-btn success" onClick={addSampleData}>
-            <Plus size={16} />
-            Add Sample Data
-          </button>
-          <button className="action-btn warning" onClick={clearData}>
-            <RefreshCw size={16} />
-            Clear Data
-          </button>
+          {/* AddSampleData and ClearData buttons can be added here if implemented */}
         </div>
       </div>
 
@@ -154,87 +149,10 @@ const Dashboard = () => {
         ))}
       </div>
 
-      <div className="dashboard-content">
-        <div className="recent-activities">
-          <div className="section-header">
-            <h2>Recent Activities</h2>
-            <span className="data-count">{recentActivities.length} activities</span>
-          </div>
-          <div className="activities-list">
-            {recentActivities.length > 0 ? (
-              recentActivities.map((activity, index) => (
-                <div key={index} className={`activity-item ${activity.type}`}>
-                  <div className="activity-content">
-                    <span className="student-name">{activity.student}</span>
-                    <span className="activity-action">{activity.action}</span>
-                  </div>
-                  <span className="activity-time">{activity.time}</span>
-                </div>
-              ))
-            ) : (
-              <div className="no-data">
-                <p>No activities yet. Import CSV data to get started.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="quick-actions">
-          <h2>Data Management</h2>
-          <div className="actions-grid">
-            <label className="action-btn primary">
-              <Upload size={16} />
-              Import New CSV
-              <input
-                type="file"
-                accept=".csv"
-                onChange={handleFileUpload}
-                style={{ display: 'none' }}
-              />
-            </label>
-            <button className="action-btn secondary" onClick={exportToCSV}>
-              <Download size={16} />
-              Export Data
-            </button>
-            <button className="action-btn success" onClick={addSampleData}>
-              <Plus size={16} />
-              Add Sample Data
-            </button>
-            <button className="action-btn warning" onClick={clearData}>
-              <RefreshCw size={16} />
-              Clear All Data
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {students.length > 0 && (
-        <div className="data-preview">
-          <h3>Data Preview ({students.length} students)</h3>
-          <div className="preview-table">
-            <div className="table-header">
-              <span>Name</span>
-              <span>Class</span>
-              <span>Performance</span>
-              <span>Attendance</span>
-              <span>Risk Level</span>
-            </div>
-            {students.slice(0, 5).map((student, index) => (
-              <div key={index} className="table-row">
-                <span>{student.name}</span>
-                <span>{student.class}</span>
-                <span>{student.performance}%</span>
-                <span>{student.attendance}%</span>
-                <span className={`risk-badge ${student.riskLevel}`}>
-                  {student.riskLevel}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Add more dashboard content here as needed */}
     </div>
   );
 };
+
 
 export default Dashboard;
