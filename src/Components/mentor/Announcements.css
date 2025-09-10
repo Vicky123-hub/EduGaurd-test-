@@ -195,15 +195,15 @@
   padding: 2px 8px;
   background: #8f88f7c3;
   border-radius: 12px;
-  color: #374151;
+  color: #ebedf0;
 }
 
 .announcement-content {
   margin-bottom: 20px;
 }
 
-.announcement-content p {
-  color: #bdc3cd;
+.announcement-content p{
+  color: #ffffff;
   line-height: 1.6;
   margin: 0;
 }

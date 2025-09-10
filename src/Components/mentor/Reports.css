@@ -1,6 +1,6 @@
 .reports-page {
   padding: 2rem;
-  background: #f8fafc;
+  background: #0c111c;
   min-height: 100vh;
 }
 
@@ -9,19 +9,19 @@
 }
 
 .reports-header h1 {
-  color: #1e293b;
+  color: #ffffff;
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .reports-header p {
-  color: #64748b;
+  color: #b9bfc7;
   font-size: 1.1rem;
 }
 
 .report-generator {
-  background: white;
+  background: #1e293b;
   border-radius: 12px;
   padding: 2rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -29,7 +29,7 @@
 }
 
 .report-generator h2 {
-  color: #1e293b;
+  color: #dadee5;
   font-size: 1.8rem;
   font-weight: 600;
   margin-bottom: 2rem;
@@ -43,7 +43,7 @@
 
 .form-section label {
   display: block;
-  color: #374151;
+  color: #d5d8de;
   font-weight: 600;
   margin-bottom: 1rem;
   font-size: 1.1rem;
@@ -60,22 +60,22 @@
   flex-direction: column;
   align-items: center;
   padding: 1.5rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid #7e8185;
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s;
-  background: #f8fafc;
+  background: #222d4fdf;
 }
 
 .report-type-card:hover {
-  border-color: #3b82f6;
-  background: #eff6ff;
+  border-color: #ffffffe2;
+  background: #1f2f44;
   transform: translateY(-2px);
 }
 
 .report-type-card.selected {
-  border-color: #3b82f6;
-  background: #eff6ff;
+  border-color: #7df774e2;
+  background: #1f2f44;
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
 }
 
@@ -85,7 +85,7 @@
 }
 
 .report-name {
-  color: #1e293b;
+  color: #ffffff;
   font-weight: 600;
   text-align: center;
   font-size: 0.9rem;
@@ -103,7 +103,7 @@
 }
 
 .form-group label {
-  color: #374151;
+  color: #ffffff;
   font-weight: 600;
   margin-bottom: 0.5rem;
   font-size: 1rem;
@@ -114,7 +114,8 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 1rem;
-  background: white;
+  background: #222d4fdf;
+  color: #fff;
 }
 
 .form-select:focus {
@@ -149,7 +150,7 @@
 }
 
 .recent-reports, .report-insights {
-  background: white;
+  background:  #1e293b;
   border-radius: 12px;
   padding: 2rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -163,7 +164,7 @@
 }
 
 .section-header h2 {
-  color: #1e293b;
+  color: #ffffff;
   font-size: 1.8rem;
   font-weight: 600;
   margin: 0;
@@ -192,9 +193,9 @@
   background: #2563eb;
 }
 
-.btn-secondary {
-  background: #f1f5f9;
-  color: #475569;
+.header-actions .btn-secondary {
+  background: #dbeafe;
+  color: #1d4ed8;
   border: 1px solid #d1d5db;
 }
 
@@ -216,11 +217,12 @@
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   transition: all 0.2s;
+  background: #222d4fdf;
 }
 
 .report-item:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-color: #cbd5e1;
+  border-color: #96989b;
 }
 
 .report-info {
@@ -241,7 +243,7 @@
 }
 
 .report-details h3 {
-  color: #1e293b;
+  color: #e6e7e9;
   font-size: 1.1rem;
   font-weight: 600;
   margin: 0 0 0.5rem 0;
@@ -314,7 +316,7 @@
 }
 
 .report-insights h2 {
-  color: #1e293b;
+  color: #ffffff;
   font-size: 1.8rem;
   font-weight: 600;
   margin-bottom: 2rem;
@@ -328,9 +330,9 @@
 
 .insight-card {
   padding: 1.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #a7aaae;
   border-radius: 8px;
-  background: #fafbfc;
+  background: #222d4fdf;
 }
 
 .insight-header {
@@ -345,20 +347,20 @@
 }
 
 .insight-header h3 {
-  color: #1e293b;
+  color: #ffffff;
   font-size: 1rem;
   font-weight: 600;
   margin: 0;
 }
 
 .insight-content p {
-  color: #1e293b;
+  color: #c8c8c8;
   font-weight: 600;
   margin: 0 0 0.5rem 0;
 }
 
 .insight-detail {
-  color: #64748b;
+  color: #d4d3d3;
   font-size: 0.8rem;
 }
 
