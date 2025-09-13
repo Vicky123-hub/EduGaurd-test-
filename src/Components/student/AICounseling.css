@@ -539,3 +539,443 @@
 .typing-dot:nth-child(3) {
   animation-delay: 0.4s;
 }
+
+/* Risk Analysis Styles */
+.risk-analysis {
+  background: #0f0f1e;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #2a2a3e;
+}
+
+.risk-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.risk-status.high-risk {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.risk-status.low-risk {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.risk-probability {
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.student-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #1a1a2e;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.metric span:first-child {
+  color: #888;
+}
+
+.metric span:last-child {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Recommendations Styles */
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recommendation-item {
+  padding: 12px;
+  background: #0f0f1e;
+  border-radius: 6px;
+  border-left: 3px solid #667eea;
+  font-size: 13px;
+  color: #fff;
+  line-height: 1.4;
+  border: 1px solid #2a2a3e;
+  transition: all 0.3s ease;
+}
+
+.recommendation-item:hover {
+  background: #2a2a3e;
+  transform: translateX(2px);
+}
+
+/* Quick Actions Sidebar */
+.quick-actions-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-actions-sidebar button {
+  padding: 12px 16px;
+  background: #0f0f1e;
+  color: #667eea;
+  border: 1px solid #2a2a3e;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.quick-actions-sidebar button:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Error Message */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* Loading state for messages */
+.message.loading .message-content {
+  background: #0f0f1e;
+  border: 1px solid #2a2a3e;
+  position: relative;
+  overflow: hidden;
+}
+
+.message.loading .message-content::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.2), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Enhanced sidebar section headers */
+.sidebar-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-section h3 svg {
+  color: #667eea;
+}
+
+/* Message Recommendations */
+.message-recommendations {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.message-recommendations strong {
+  color: #667eea;
+  font-size: 13px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.message-recommendations ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.message-recommendations li {
+  padding: 6px 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  position: relative;
+  padding-left: 16px;
+}
+
+.message-recommendations li::before {
+  content: '•';
+  color: #667eea;
+  position: absolute;
+  left: 0;
+  top: 6px;
+}
+
+.message.user .message-recommendations strong,
+.message.user .message-recommendations li {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.message.user .message-recommendations li::before {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Student Profile Styles */
+.student-profile {
+  background: #0f0f1e;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #2a2a3e;
+}
+
+.profile-info {
+  margin-bottom: 16px;
+}
+
+.profile-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+}
+
+.profile-item:last-child {
+  border-bottom: none;
+}
+
+.profile-item span:first-child {
+  color: #888;
+  font-weight: 500;
+}
+
+.profile-item span:last-child {
+  color: #fff;
+  font-weight: 600;
+}
+
+.overall-grade {
+  text-align: center;
+  padding: 16px;
+  background: #1a1a2e;
+  border-radius: 8px;
+  border: 1px solid #2a2a3e;
+}
+
+.grade-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.grade-letter {
+  font-size: 32px;
+  font-weight: 700;
+  color: #667eea;
+  text-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+}
+
+.grade-score {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.grade-label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Performance Metrics Styles */
+.performance-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.metric-card {
+  background: #0f0f1e;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #2a2a3e;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  border-color: #667eea;
+}
+
+.metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #667eea;
+  margin-bottom: 4px;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.metric-status {
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-status.excellent {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.metric-status.good {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+}
+
+.metric-status.average {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.metric-status.poor {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Insights Styles */
+.insights-container {
+  background: #0f0f1e;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #2a2a3e;
+}
+
+.insights-group {
+  margin-bottom: 16px;
+}
+
+.insights-group:last-child {
+  margin-bottom: 0;
+}
+
+.insights-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.insights-title.strengths {
+  color: #22c55e;
+}
+
+.insights-title.improvements {
+  color: #f59e0b;
+}
+
+.insights-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.insights-list li {
+  padding: 6px 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.4;
+  position: relative;
+  padding-left: 16px;
+}
+
+.insights-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  color: #667eea;
+}
+
+.insights-title.strengths + .insights-list li::before {
+  color: #22c55e;
+}
+
+.insights-title.improvements + .insights-list li::before {
+  color: #f59e0b;
+}
+
+/* Responsive adjustments for new elements */
+@media (max-width: 768px) {
+  .performance-metrics {
+    grid-template-columns: 1fr;
+  }
+  
+  .grade-display {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .grade-letter {
+    font-size: 28px;
+  }
+  
+  .grade-score {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .metric-card {
+    padding: 12px;
+  }
+  
+  .metric-value {
+    font-size: 18px;
+  }
+  
+  .overall-grade {
+    padding: 12px;
+  }
+  
+  .grade-letter {
+    font-size: 24px;
+  }
+}

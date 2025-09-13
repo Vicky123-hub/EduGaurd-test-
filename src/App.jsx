@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import Login from './pages/Login'
 import Layout from './components/common/Layout'
 import ProtectedRoute from './components/common/ProtectedRoute'
+import ErrorBoundary from './components/common/ErrorBoundary'
 
 // Mentor Components
 import MentorDashboard from './components/mentor/Dashboard'
@@ -18,6 +19,8 @@ import RiskProfile from './components/student/RiskProfile'
 import PerformanceCharts from './components/student/PerformanceCharts'
 import StudentAnnouncements from './components/student/Announcements'
 import AICounseling from './components/student/AICounseling'
+import StudentInterventions from './components/student/StudentInterventions'
+
 
 import './App.css'
 
@@ -123,6 +126,14 @@ function AppRoutes() {
           </Layout>
         </ProtectedRoute>
       } />
+
+      <Route path="/student/StudentInterventions" element={
+        <ProtectedRoute allowedRoles={['student']}>
+          <Layout>
+            <StudentInterventions />
+          </Layout>
+        </ProtectedRoute>
+      } />
       
       <Route path="/student/ai-counseling" element={
         <ProtectedRoute allowedRoles={['student']}>
@@ -140,13 +151,15 @@ function AppRoutes() {
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="App">
-          <AppRoutes />
-        </div>
-      </Router>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <div className="App">
+            <AppRoutes />
+          </div>
+        </Router>
+      </AuthProvider>
+    </ErrorBoundary>
   )
 }
 

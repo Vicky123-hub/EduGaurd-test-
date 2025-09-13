@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { TrendingUp, TrendingDown, Users, BookOpen, Clock, Award, GraduationCap, Calendar, Target } from 'lucide-react';
+import { TrendingUp, TrendingDown, Users, BookOpen, Clock, Award, GraduationCap, Calendar, Target, Bell, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { getStudentDashboard } from '../../utils/api';
+import { getStudentDashboard, getInterventions } from '../../utils/api';
 import { LineChart, Line, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import './Dashboard.css';
 
@@ -9,12 +9,34 @@ const Dashboard = () => {
   const { token, user } = useAuth();
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [interventionNotification, setInterventionNotification] = useState(null);
 
   useEffect(() => {
     if (user && user.student_id) {
       fetchStudent();
+      checkForNewInterventions();
     }
   }, [user]);
+
+  const checkForNewInterventions = async () => {
+    try {
+      const data = await getInterventions(token, user.student_id);
+      const interventions = data.interventions || [];
+      const newInterventions = interventions.filter(iv => iv.notified && iv.status === 'in-progress');
+      if (newInterventions.length > 0) {
+        setInterventionNotification({
+          count: newInterventions.length,
+          latest: newInterventions[0]
+        });
+      }
+    } catch (error) {
+      console.error('Error checking interventions:', error);
+    }
+  };
+
+  const dismissNotification = () => {
+    setInterventionNotification(null);
+  };
 
   const fetchStudent = async () => {
     setIsLoading(true);
@@ -89,6 +111,22 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard">
+      {/* Intervention Notification */}
+      {interventionNotification && (
+        <div className="intervention-notification">
+          <div className="notification-content">
+            <Bell size={20} />
+            <div className="notification-text">
+              <strong>New Intervention Assigned!</strong>
+              <p>You have {interventionNotification.count} new intervention(s) from your mentor. Check the Interventions tab for details.</p>
+            </div>
+            <button className="notification-close" onClick={dismissNotification}>
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+      
       <div className="dashboard-header">
         <div className="header-content">
           <div className="student-info">

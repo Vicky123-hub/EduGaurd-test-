@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import teacher, student, auth
+from app.routes import teacher, student, auth, interventions, ai_counseling
 
 app = FastAPI()
 
@@ -17,6 +17,8 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(teacher.router)
 app.include_router(student.router)
+app.include_router(interventions.router)
+app.include_router(ai_counseling.router)
 
 @app.get('/')
 def root():

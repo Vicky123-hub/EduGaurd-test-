@@ -33,6 +33,7 @@ const Sidebar = () => {
     { path: '/student/risk-profile', icon: AlertTriangle, label: 'Risk Profile' },
     { path: '/student/performance', icon: BarChart3, label: 'Performance Charts' },
     { path: '/student/announcements', icon: Bell, label: 'Announcements', badge: true },
+    { path: '/student/StudentInterventions', icon: FileText, label: 'Interventions' },
     { path: '/student/ai-counseling', icon: MessageSquare, label: 'AI Counseling' }
   ];
 

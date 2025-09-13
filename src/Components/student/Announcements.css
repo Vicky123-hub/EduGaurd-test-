@@ -160,6 +160,14 @@
   color: #667eea;
 }
 
+.modal-content {
+  background-color: #1d1d31;
+}
+
+.modal-header h2{
+  color: #fff;
+}
+
 @media (max-width: 768px) {
   .announcements-toolbar {
     flex-direction: column;

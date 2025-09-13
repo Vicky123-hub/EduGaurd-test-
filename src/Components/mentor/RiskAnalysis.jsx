@@ -1,19 +1,118 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { getMentorDashboard } from '../../utils/api';
+import { getMentorDashboard, addIntervention, getInterventions } from '../../utils/api';
 import './RiskAnalysis.css';
 
 const RiskAnalysis = () => {
   const [selectedRiskLevel, setSelectedRiskLevel] = useState('all');
   const [students, setStudents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const { token } = useAuth();
+  const [showInterventionModal, setShowInterventionModal] = useState(false);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [interventionForm, setInterventionForm] = useState({
+    intervention_type: '',
+    action_plan: '',
+    responsible_person: '',
+    target_date: '',
+    follow_up: '',
+    expected_outcome: ''
+  });
+  const [notification, setNotification] = useState('');
+  const [studentInterventions, setStudentInterventions] = useState([]);
+  const { token, user } = useAuth();
 
   useEffect(() => {
     if (token) {
       fetchStudents();
     }
   }, [token]);
+
+  // Fetch interventions for selected student
+  useEffect(() => {
+    if (selectedStudent && token) {
+      fetchStudentInterventions(selectedStudent.id);
+    }
+  }, [selectedStudent, token]);
+  const fetchStudentInterventions = async (studentId) => {
+    try {
+      const res = await getInterventions(token, studentId);
+      if (res && Array.isArray(res.interventions)) {
+        setStudentInterventions(res.interventions);
+      }
+    } catch (e) {
+      console.error('Error fetching interventions:', e);
+      setStudentInterventions([]);
+    }
+  };
+  const handleCreateIntervention = (student) => {
+    setSelectedStudent(student);
+    setInterventionForm({
+      intervention_type: 'Academic Counseling',
+      action_plan: '',
+      responsible_person: user?.name || '',
+      target_date: '',
+      follow_up: 'Weekly',
+      expected_outcome: ''
+    });
+    setShowInterventionModal(true);
+  };
+
+  const handleViewDetails = (student) => {
+    setSelectedStudent(student);
+    setShowDetailsModal(true);
+  };
+
+  const handleInterventionFormChange = (e) => {
+    const { name, value } = e.target;
+    setInterventionForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmitIntervention = async (e) => {
+    e.preventDefault();
+    if (!selectedStudent) return;
+    try {
+      // Validate required fields
+      if (!selectedStudent.id || !interventionForm.intervention_type || !interventionForm.action_plan) {
+        setNotification('Please fill in all required fields');
+        return;
+      }
+      
+      const interventionData = {
+        id: `intervention_${Date.now()}_${selectedStudent.id}`,
+        studentId: selectedStudent.id.toString(),
+        studentName: selectedStudent.name,
+        grade: selectedStudent.grade,
+        riskLevel: selectedStudent.riskLevel,
+        riskLevelPercent: selectedStudent.riskScore,
+        riskFactors: selectedStudent.factors,
+        type: interventionForm.intervention_type,
+        actionPlan: interventionForm.action_plan,
+        responsible: interventionForm.responsible_person,
+        targetDate: interventionForm.target_date,
+        followUp: interventionForm.follow_up,
+        expectedOutcome: interventionForm.expected_outcome,
+        progress: 0,
+        status: 'in-progress',
+        notes: [],
+        notified: true,
+        read: false
+      };
+      
+      await addIntervention(token, interventionData);
+      setNotification('Intervention created and student notified!');
+      setShowInterventionModal(false);
+      
+      // Refresh interventions for the selected student
+      if (selectedStudent) {
+        fetchStudentInterventions(selectedStudent.id);
+      }
+    } catch (err) {
+      console.error('Error creating intervention:', err);
+      setNotification('Failed to create intervention.');
+    }
+    setTimeout(() => setNotification(''), 3000);
+  };
 
   const fetchStudents = async () => {
     setIsLoading(true);
@@ -88,6 +187,83 @@ const RiskAnalysis = () => {
         <p>Monitor and analyze student risk factors to provide timely interventions.</p>
       </div>
 
+      {notification && <div className="notification-popup">{notification}</div>}
+
+      {/* Intervention Modal */}
+      {showInterventionModal && selectedStudent && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Create Intervention for: {selectedStudent.name}</h2>
+            <div className="modal-student-info">
+              <div><b>Student ID:</b> {selectedStudent.id}</div>
+              <div><b>Grade:</b> {selectedStudent.grade}</div>
+              <div><b>Risk Level:</b> <span style={{color: getRiskColor(selectedStudent.riskLevel)}}>{selectedStudent.riskScore}% {riskCategories[selectedStudent.riskLevel].label}</span></div>
+              <div><b>Risk Factors:</b> {selectedStudent.factors.join(', ')}</div>
+            </div>
+            <form className="intervention-form" onSubmit={handleSubmitIntervention}>
+              <label>Intervention Type
+                <select name="intervention_type" value={interventionForm.intervention_type} onChange={handleInterventionFormChange} required>
+                  <option value="Academic Counseling">Academic Counseling</option>
+                  <option value="Parental Meeting">Parental Meeting</option>
+                  <option value="Fee Reminder">Fee Reminder</option>
+                  <option value="Behavioral Counseling">Behavioral Counseling</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Action Plan
+                <textarea name="action_plan" value={interventionForm.action_plan} onChange={handleInterventionFormChange} required placeholder="Describe the action plan..." />
+              </label>
+              <label>Responsible Person
+                <input name="responsible_person" value={interventionForm.responsible_person} onChange={handleInterventionFormChange} required />
+              </label>
+              <label>Target Date
+                <input type="date" name="target_date" value={interventionForm.target_date} onChange={handleInterventionFormChange} required />
+              </label>
+              <label>Follow-up Frequency
+                <select name="follow_up" value={interventionForm.follow_up} onChange={handleInterventionFormChange} required>
+                  <option value="Weekly">Weekly</option>
+                  <option value="Monthly">Monthly</option>
+                  <option value="One-time">One-time</option>
+                </select>
+              </label>
+              <label>Expected Outcome
+                <textarea name="expected_outcome" value={interventionForm.expected_outcome} onChange={handleInterventionFormChange} required placeholder="Describe the expected outcome..." />
+              </label>
+              <div className="modal-actions">
+                <button type="submit" className="btn-save">Save Intervention</button>
+                <button type="button" className="btn-cancel" onClick={() => setShowInterventionModal(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Details Modal */}
+      {showDetailsModal && selectedStudent && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Student Details: {selectedStudent.name}</h2>
+            <div><b>Student ID:</b> {selectedStudent.id}</div>
+            <div><b>Grade:</b> {selectedStudent.grade}</div>
+            <div><b>Risk Level:</b> <span style={{color: getRiskColor(selectedStudent.riskLevel)}}>{selectedStudent.riskScore}% {riskCategories[selectedStudent.riskLevel].label}</span></div>
+            <div><b>Risk Factors:</b> {selectedStudent.factors.join(', ')}</div>
+            <div style={{marginTop: '1em'}}><b>Interventions:</b>
+              <ul>
+                {studentInterventions.length === 0 && <li>No interventions yet.</li>}
+                {studentInterventions.map((i, idx) => (
+                  <li key={idx}>
+                    <b>{i.type}</b> - {i.actionPlan} (By: {i.responsible}, Target: {i.targetDate})
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="modal-actions">
+              <button className="btn-cancel" onClick={() => setShowDetailsModal(false)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="risk-overview">
         {Object.entries(riskCategories).map(([level, data]) => (
           <div 
@@ -119,7 +295,7 @@ const RiskAnalysis = () => {
           <h2>Student Risk Profiles</h2>
           <div className="filter-actions">
             <button className="btn-export">Export Report</button>
-            <button className="btn-refresh">Refresh Data</button>
+            <button className="btn-refresh" onClick={fetchStudents}>Refresh Data</button>
           </div>
         </div>
 
@@ -160,8 +336,8 @@ const RiskAnalysis = () => {
               <div className="student-actions">
                 <span className="last-update">Last updated: {student.lastUpdate}</span>
                 <div className="action-buttons">
-                  <button className="btn-view">View Details</button>
-                  <button className="btn-intervene">Create Intervention</button>
+                  <button className="btn-view" onClick={() => handleViewDetails(student)}>View Details</button>
+                  <button className="btn-intervene" onClick={() => handleCreateIntervention(student)}>Create Intervention</button>
                 </div>
               </div>
             </div>
